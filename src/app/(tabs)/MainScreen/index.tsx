@@ -29,7 +29,7 @@ export default function MainScreen() {
 
 
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged(user => {
+    const unsubscribe = auth.onAuthStateChanged((user: any) => {
       if (user) {
         (async () => {
           try {

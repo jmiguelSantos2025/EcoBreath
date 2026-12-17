@@ -3,6 +3,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { useEffect, useState } from 'react';
 import { View, StyleSheet, Image, Text, Dimensions, ImageBackground, TouchableOpacity } from 'react-native';
 import { auth } from '../../../firebaseConfig';
+import { hasLocalSession, isAuthDisabled, isLocalAuthMode } from '../../Components/localAuth';
 
 const { width, height } = Dimensions.get("window");
 
@@ -10,13 +11,26 @@ export default function TransitionScreenThird() {
   const router = useRouter();
   const [loading,setLoading] = useState(true);
   useEffect(()=>{
-    const userLogado = onAuthStateChanged(auth,(user)=>{
-      if(user){
-        router.replace("MainScreen")
+    let unsub = () => {};
+    (async () => {
+      if (isAuthDisabled) {
+        router.replace("/(tabs)/MainScreen");
+        return;
       }
-      setLoading(false);
-    });
-    return userLogado;
+      if (isLocalAuthMode) {
+        const ok = await hasLocalSession();
+        if (ok) router.replace("/(tabs)/MainScreen");
+        setLoading(false);
+        return;
+      }
+      unsub = onAuthStateChanged(auth,(user: any)=>{
+        if(user){
+          router.replace("/(tabs)/MainScreen")
+        }
+        setLoading(false);
+      });
+    })();
+    return () => unsub();
   },[]);
   if(loading){
     return null;

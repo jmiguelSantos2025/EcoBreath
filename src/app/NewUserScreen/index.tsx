@@ -14,6 +14,8 @@ import { TextInput, IconButton } from "react-native-paper";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import { useState } from "react";
 import { signUp } from "../../Components/authenticator";
+import { isFirebaseConfigured } from "../../../firebaseConfig";
+import { isAuthDisabled, isLocalAuthMode } from "../../Components/localAuth";
 import { router } from "expo-router";
 import { RFValue } from "react-native-responsive-fontsize";
 import CustomModal from "../../Components/CustomModal";
@@ -41,6 +43,14 @@ export default function NewUserScreen() {
   };
 
   const handleSignUp = async () => {
+    if (isAuthDisabled || isLocalAuthMode) {
+      setModalError(true);
+      return;
+    }
+    if (!isFirebaseConfigured) {
+      setModalError(true);
+      return;
+    }
     if (password == confirm) {
       setModalLoading(true);
 
@@ -58,6 +68,8 @@ export default function NewUserScreen() {
         setConfirm("");
         setPassword("");
         setUser("");
+        setModalError(true);
+        console.log("Erro no cadastro:", error);
         setModalLoading(false);
         console.log(error);
         if (error === "auth/invalid-email") {

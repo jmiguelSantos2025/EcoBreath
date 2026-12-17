@@ -1,143 +1,165 @@
-# ecoBreath
+# EcoBreath
 
-A mobile application built with React Native and Expo for environmental monitoring and air quality tracking.
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![React Native](https://img.shields.io/badge/React_Native-0.76.9-20232A?logo=react&logoColor=61DAFB)](https://reactnative.dev/)
+[![Expo](https://img.shields.io/badge/Expo-SDK_52-000020?logo=expo&logoColor=white)](https://expo.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore%20%7C%20RTDB-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/)
+[![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Web-6C757D)](#tecnologias)
+[![Database](https://img.shields.io/badge/Database-may_be_offline-lightgrey?logo=firebase&logoColor=black)](#disponibilidade-do-banco-de-dados)
 
-## 🌿 Project Overview
+Aplicativo mobile para monitoramento de qualidade do ar e condições ambientais em ambientes internos, desenvolvido com React Native e Expo.
 
-**ecoBreath** is a cross-platform mobile application designed to help users monitor and understand air quality and environmental conditions in their area. The app leverages modern mobile technologies to provide real-time environmental data and insights.
+## Disponibilidade do banco de dados
 
-## 🛠️ Tech Stack
+O ecoBreath depende de serviços Firebase (Authentication, Firestore e Realtime Database). Se o backend estiver offline, sem credenciais válidas ou indisponível, funcionalidades online como login, cadastro, sincronização e monitoramento em tempo real podem não funcionar.
 
-- **Framework**: React Native with Expo
-- **Language**: TypeScript
-- **Routing**: Expo Router
-- **Backend**: Firebase (v11.4.0)
-- **Navigation**: React Navigation (bottom tabs + native stack)
-- **UI Components**: React Native Paper
-- **Maps**: React Native Maps
-- **Charts**: Victory, react-native-chart-kit
-- **PDF Generation**: jsPDF, pdf-lib, react-native-html-to-pdf
-- **Authentication**: Firebase, Google Sign-In, Expo Auth Session
-- **State Management**: Async Storage
-- **Location**: Expo Location
-- **Notifications**: Expo Notifications
-- **File System**: Expo File System, React Native FS
+Para cenários sem backend, o app suporta modo de acesso local por configuração de ambiente (veja [Modo de autenticação local](#modo-de-autenticação-local)).
 
-## 📦 Dependencies Highlights
+## Sobre o projeto
 
-- React 18.3.1
-- React Native 0.76.9
-- Expo 52.0.46
-- Firebase 11.4.0
-- React Native Paper 5.13.1
-- React Native Maps 1.18.0
+O **ecoBreath** foi criado para acompanhar indicadores ambientais e apoiar o monitoramento da qualidade do ar. A aplicação oferece autenticação de usuários, visualização de dados, geração de relatórios e integração com recursos do dispositivo.
 
-## 🚀 Getting Started
+## Funcionalidades
 
-### Installation
+- Autenticação de usuários (e-mail/senha via Firebase)
+- Monitoramento de indicadores ambientais (ex.: CO₂, CO, COV e temperatura)
+- Visualização de dados em tela e gráficos
+- Histórico e geração de relatório em PDF
+- Recuperação de senha por e-mail
+- Fluxo de conexão/configuração do dispositivo
+- Notificações e recursos de localização
+- Suporte a Android, iOS e Web (Expo)
+
+## Tecnologias
+
+- **Framework:** React Native + Expo (SDK 52)
+- **Linguagem:** TypeScript
+- **Roteamento:** Expo Router
+- **Backend/BaaS:** Firebase (Auth, Firestore, Realtime Database)
+- **UI:** React Native Paper, React Native Vector Icons
+- **Navegação:** React Navigation
+- **Gráficos:** Victory Native, React Native Chart Kit
+- **Mapas/Localização:** React Native Maps, Expo Location
+- **Utilitários:** Expo Notifications, Expo Print, Expo Sharing, Async Storage
+
+## Estrutura do projeto
+
+```text
+ecoBreath/
+├── src/
+│   ├── app/                 # Rotas/telas (Expo Router)
+│   └── Components/          # Componentes e lógica reutilizável
+├── assets/                  # Imagens e recursos estáticos
+├── App.tsx                  # Entrada complementar do app
+├── index.ts                 # Registro do app
+├── firebaseConfig.tsx       # Inicialização e configuração do Firebase
+├── app.json                 # Configuração do Expo
+├── eas.json                 # Configuração EAS
+├── package.json             # Dependências e scripts
+├── .env.example             # Exemplo de variáveis de ambiente
+└── tsconfig.json            # Configuração TypeScript
+```
+
+## Pré-requisitos
+
+- [Node.js](https://nodejs.org/) (recomendado: LTS)
+- npm
+- [Expo CLI](https://docs.expo.dev/get-started/installation/) (via `npx expo`)
+- Conta/projeto Firebase configurado (para funcionalidades online)
+
+Para execução em dispositivos/emuladores:
+
+- **Android:** Android Studio + Android SDK
+- **iOS:** Xcode (macOS)
+
+## Instalação e execução
+
+1. Clone o repositório:
+
+```bash
+git clone https://github.com/jmiguelSantos2025/EcoBreath.git
+cd ecoBreath
+```
+
+2. Instale as dependências:
 
 ```bash
 npm install
-# or
-yarn install
 ```
 
-### Running the Application
+3. Crie o arquivo de ambiente:
 
 ```bash
-# Start development server
-npm start
-
-# Run on Android
-npm run android
-
-# Run on iOS
-npm run ios
-
-# Run on Web
-npm run web
+cp .env.example .env
 ```
 
-### Prerequisites
+4. Preencha o `.env` com as credenciais do seu projeto Firebase.
 
-- Node.js and npm/yarn installed
-- Expo CLI installed globally
-- For iOS: Xcode and CocoaPods
-- For Android: Android Studio and SDK
+5. Inicie o projeto:
 
-## 📱 Features
-
-- Environmental monitoring and air quality tracking
-- Real-time location-based data
-- User authentication with Firebase and Google Sign-In
-- PDF report generation
-- Interactive charts and data visualization
-- Push notifications
-- Map integration
-- Password recovery functionality
-- Data export capabilities
-
-## 📁 Project Structure
-
-```
-ecoBreath/
-├── App.tsx              # Main application entry point
-├── app.json             # Expo configuration
-├── package.json         # Dependencies and scripts
-├── firebaseConfig.tsx   # Firebase configuration
-├── src/                 # Source code directory
-├── assets/              # Application assets and images
-└── babel.config.js      # Babel configuration
+```bash
+npx expo start -c
 ```
 
-## 🔧 Configuration Files
+> O parâmetro `-c` limpa o cache do Metro/Expo e ajuda a carregar novas variáveis de ambiente.
 
-- **app.json**: Expo configuration including app metadata, permissions, and build settings
-- **tsconfig.json**: TypeScript configuration
-- **eas.json**: EAS (Expo Application Services) build configuration
-- **babel.config.js**: Babel transpiler configuration
+## Variáveis de ambiente
 
-## 🗺️ Android & iOS Specific
+O projeto utiliza variáveis `EXPO_PUBLIC_*` (padrão do Expo). Um modelo está disponível em [`.env.example`](.env.example).
 
-### Android
-- Package: `com.jjoaosantos301270.ecoBreath`
-- Permissions: Storage, Internet, Notifications, Location
-- Adaptive icon support
+```env
+EXPO_PUBLIC_FIREBASE_API_KEY=
+EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=
+EXPO_PUBLIC_FIREBASE_DATABASE_URL=
+EXPO_PUBLIC_FIREBASE_PROJECT_ID=
+EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=
+EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
+EXPO_PUBLIC_FIREBASE_APP_ID=
+EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID=
+```
 
-### iOS
-- Bundle Identifier: `com.ecoBreath.ecoBreathApp`
-- Tablet support enabled
-- Custom URL scheme: `ecobreath://`
+### Modo de autenticação local
 
-## 🔐 Authentication
+Para acessar o app sem Firebase (útil quando o banco estiver offline), configure no `.env`:
 
-The app supports multiple authentication methods:
-- Email/Password authentication via Firebase
-- Google Sign-In integration
-- Session-based authentication with Expo Auth Session
+```env
+# Desativa autenticação (entra direto)
+EXPO_PUBLIC_AUTH_MODE=off
 
-## 📊 Data & Analytics
+# OU exige senha local (sem Firebase)
+EXPO_PUBLIC_AUTH_MODE=local
+EXPO_PUBLIC_LOCAL_ACCESS_PASSWORD=sua_senha_local
+```
 
-- Real-time data visualization with Victory charts
-- PDF generation for reports
-- Location-based analytics
-- Data persistence with Async Storage
+- `EXPO_PUBLIC_AUTH_MODE=firebase` (padrão): autenticação normal via Firebase.
+- `EXPO_PUBLIC_AUTH_MODE=local`: login por senha local definida no `.env`.
+- `EXPO_PUBLIC_AUTH_MODE=off`: desativa a autenticação e permite acesso direto.
 
-## 🌐 Platforms
+> [!NOTE]
+> O modo local/offline é destinado a acesso local/desenvolvimento. Recursos que dependem do Firebase continuam indisponíveis sem backend.
 
-The application is built to run on:
-- iOS
-- Android
-- Web (via React Native Web)
+## Scripts disponíveis
 
-## 📝 License
+```bash
+npm start         # Inicia o servidor de desenvolvimento Expo
+npm run android   # Inicia no Android
+npm run ios       # Inicia no iOS
+npm run web       # Inicia no navegador
+```
 
-Private project
+## Solução de problemas
 
-## 👨‍💻 Developer
+- **Erro de configuração do Firebase / login não funciona:** verifique se o `.env` foi criado e preenchido corretamente, depois reinicie com `npx expo start -c`.
+- **Dados não carregam ou ficam desatualizados:** confirme se o Realtime Database/Firestore está ativo e se as regras/permissões do Firebase permitem acesso.
+- **Banco de dados offline:** valide o status do projeto Firebase e a conexão de rede; algumas telas dependem de dados remotos em tempo real.
+- **Problemas de cache:** execute `npx expo start -c`.
 
-Created by: jmiguelSantos2025
+## Status
 
----
+- Projeto finalizado.
+- Dependente de infraestrutura Firebase para operação completa.
 
-**Last Updated**: 2026-04-21
+## Licença
+
+Distribuído sob a licença MIT. Veja [`LICENSE`](LICENSE) para mais informações.

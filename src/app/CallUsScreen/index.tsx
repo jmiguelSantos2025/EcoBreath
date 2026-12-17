@@ -36,18 +36,22 @@ export default function CallUsScreen() {
     const label = encodeURIComponent('EcoBreath');
     const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}&query_place_id=${label}`;
     
-    const urls = {
-      ios: `comgooglemaps://?q=${latitude},${longitude}(${label})`,
-      android: `google.navigation:q=${latitude},${longitude}`
-    };
+    const nativeUrl =
+      Platform.OS === "ios"
+        ? `comgooglemaps://?q=${latitude},${longitude}(${label})`
+        : Platform.OS === "android"
+          ? `google.navigation:q=${latitude},${longitude}`
+          : googleMapsUrl;
 
     try {
-      const supported = await Linking.canOpenURL(urls[Platform.OS]);
-      if (supported) {
-        await Linking.openURL(urls[Platform.OS]);
-      } else {
-        await Linking.openURL(googleMapsUrl);
+      if (Platform.OS === "ios" || Platform.OS === "android") {
+        const supported = await Linking.canOpenURL(nativeUrl);
+        if (supported) {
+          await Linking.openURL(nativeUrl);
+          return;
+        }
       }
+      await Linking.openURL(googleMapsUrl);
     } catch (error) {
       Linking.openURL(googleMapsUrl);
     }

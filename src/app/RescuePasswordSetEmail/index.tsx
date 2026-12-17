@@ -14,14 +14,14 @@ import { TextInput, IconButton } from "react-native-paper";
 import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons'
 import { useState, useEffect } from "react";
-import { getAuth, sendPasswordResetEmail } from "firebase/auth";
+import { sendPasswordResetEmail } from "firebase/auth";
+import { auth } from "../../../firebaseConfig";
 import * as Linking from "expo-linking";
 import { router } from "expo-router";
 import { RFValue } from "react-native-responsive-fontsize";
 import CustomModal from "../../Components/CustomModal";
 
 const { width, height } = Dimensions.get("window");
-const auth = getAuth();
 
 export default function RescuePasswordSetEmail() {
   const [email, setEmail] = useState("");

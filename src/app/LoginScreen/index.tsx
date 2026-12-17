@@ -15,9 +15,10 @@ import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityI
 import { useEffect, useState } from "react";
 import { router } from "expo-router";
 import { RFValue } from "react-native-responsive-fontsize";
-import {signInWithEmailAndPassword} from "firebase/auth";
-import { auth} from "../../../firebaseConfig";
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth, isFirebaseConfigured } from "../../../firebaseConfig";
 import CustomModal, { CustomModalLogin } from "../../Components/CustomModal";
+import { isAuthDisabled, isLocalAuthMode, canUseLocalPassword, setLocalSession, LOCAL_ACCESS_PASSWORD } from "../../Components/localAuth";
 
 const { width, height } = Dimensions.get("window");
 
@@ -32,23 +33,64 @@ export default function LoginScreen() {
   const handleSignIn = async () => {
     try {
       setModalLoading(true);
+
+      if (isAuthDisabled) {
+        await setLocalSession(true);
+        setModalLoading(false);
+        router.replace("/(tabs)/MainScreen");
+        return;
+      }
+
+      if (isLocalAuthMode) {
+        if (!LOCAL_ACCESS_PASSWORD) {
+          setModalLoading(false);
+          setModal2IsVisible(true);
+          return;
+        }
+        if (canUseLocalPassword(password)) {
+          await setLocalSession(true);
+          setModalLoading(false);
+          router.replace("/(tabs)/MainScreen");
+          return;
+        }
+        setModalLoading(false);
+        setModal2IsVisible(true);
+        return;
+      }
+
       await signInWithEmailAndPassword(auth, email, password);
       setEmail("");
       setPassword("");
-      
+      setModalLoading(false);
+      router.replace("/(tabs)/MainScreen");
     } catch (error) {
       setModalLoading(false);
-      setModal2IsVisible(!modal2lIsVisible);
+      setModal2IsVisible(true);
     }
   };
 
   const Database = async () => {
-    if (!email || !password) {
-      setModalIsVisible(!modalIsVisible);
-      return;
-    } else {
+    if (isAuthDisabled) {
       await handleSignIn();
+      return;
     }
+    if (isLocalAuthMode) {
+      if (!password) {
+        setModalIsVisible(true);
+        return;
+      }
+      await handleSignIn();
+      return;
+    }
+    if (!email || !password) {
+      setModalIsVisible(true);
+      return;
+    }
+    if (!isFirebaseConfigured) {
+      setModal2IsVisible(true);
+      return;
+    }
+    await handleSignIn();
   };
 
   const PressIconAction = () => {
@@ -89,79 +131,94 @@ export default function LoginScreen() {
           <View style={style.secondPierce}>
             <ScrollView contentContainerStyle={style.scrollViewContent}>
               <View style={{ justifyContent: "center", alignItems: "center" }}>
-                <Text style={style.text}>Entre em sua conta</Text>
+                <Text style={style.text}>
+                  {isAuthDisabled ? "Acesso local" : isLocalAuthMode ? "Acesso por senha local" : "Entre em sua conta"}
+                </Text>
+                {(isAuthDisabled || isLocalAuthMode) && (
+                  <Text style={{ color: "#148886", textAlign: "center", marginTop: 10, width: width * 0.75 }}>
+                    {isAuthDisabled
+                      ? "Autenticação desativada por configuração local."
+                      : "Use a senha local configurada no .env para entrar sem Firebase."}
+                  </Text>
+                )}
 
                 <View>
-                  <TextInput
-                    style={style.inputText}
-                    label={"E-mail"}
-                    value={email}
-                    mode="outlined"
-                    underlineColorAndroid="transparent"
-                    onChangeText={(Text) => setEmail(Text)}
-                    right={
-                      <TextInput.Icon
-                        icon={({ size, color }) => (
-                          <MaterialCommunityIcons
-                            name={"email"}
-                            size={size}
-                            color="#006765"
-                          />
-                        )}
-                      />
-                    }
-                    theme={{
-                      colors: {
-                        outline: "#D3D3D3",
-                        background: "white",
-                        primary: "#006765",
-                      },
-                      roundness: 10,
-                    }}
-                  />
-                  <TextInput
-                    style={style.inputText}
-                    label={"Senha"}
-                    mode="outlined"
-                    value={password}
-                    underlineColorAndroid="transparent"
-                    right={
-                      <TextInput.Icon
-                        icon={({ size, color }) => (
-                          <MaterialCommunityIcons
-                            name={isVisible ? "eye-off" : "eye"}
-                            size={size}
-                            color="#006765"
-                            onPress={PressIconAction}
-                          />
-                        )}
-                      />
-                    }
-                    onChangeText={(Text) => setPassword(Text)}
-                    secureTextEntry={isVisible}
-                    theme={{
-                      colors: {
-                        outline: "#D3D3D3",
-                        background: "white",
-                        primary: "#006765",
-                      },
-                      roundness: 10,
-                    }}
-                  />
+                  {!isAuthDisabled && !isLocalAuthMode && (
+                    <TextInput
+                      style={style.inputText}
+                      label={"E-mail"}
+                      value={email}
+                      mode="outlined"
+                      underlineColorAndroid="transparent"
+                      onChangeText={(Text) => setEmail(Text)}
+                      right={
+                        <TextInput.Icon
+                          icon={({ size, color }) => (
+                            <MaterialCommunityIcons
+                              name={"email"}
+                              size={size}
+                              color="#006765"
+                            />
+                          )}
+                        />
+                      }
+                      theme={{
+                        colors: {
+                          outline: "#D3D3D3",
+                          background: "white",
+                          primary: "#006765",
+                        },
+                        roundness: 10,
+                      }}
+                    />
+                  )}
+                  {!isAuthDisabled && (
+                    <TextInput
+                      style={style.inputText}
+                      label={isLocalAuthMode ? "Senha local" : "Senha"}
+                      mode="outlined"
+                      value={password}
+                      underlineColorAndroid="transparent"
+                      right={
+                        <TextInput.Icon
+                          icon={({ size, color }) => (
+                            <MaterialCommunityIcons
+                              name={isVisible ? "eye-off" : "eye"}
+                              size={size}
+                              color="#006765"
+                              onPress={PressIconAction}
+                            />
+                          )}
+                        />
+                      }
+                      onChangeText={(Text) => setPassword(Text)}
+                      secureTextEntry={isVisible}
+                      theme={{
+                        colors: {
+                          outline: "#D3D3D3",
+                          background: "white",
+                          primary: "#006765",
+                        },
+                        roundness: 10,
+                      }}
+                    />
+                  )}
                 </View>
-                <View style={style.viewText}>
-                  <Text
-                    onPress={() => router.push("/RescuePasswordSetEmail")}
-                    style={{
-                      color: "#006765",
-                      fontWeight: "bold",
-                      textDecorationLine: "underline",
-                      alignSelf: "flex-end",
-                    }}
-                  >
-                    Esqueci minha senha
-                  </Text>
-                </View>
+                {!isAuthDisabled && !isLocalAuthMode && (
+                  <View style={style.viewText}>
+                    <Text
+                      onPress={() => router.push("/RescuePasswordSetEmail")}
+                      style={{
+                        color: "#006765",
+                        fontWeight: "bold",
+                        textDecorationLine: "underline",
+                        alignSelf: "flex-end",
+                      }}
+                    >
+                      Esqueci minha senha
+                    </Text>
+                  </View>
+                )}
 
                 <View style={style.viewButton}>
                   <TouchableOpacity
@@ -172,13 +229,15 @@ export default function LoginScreen() {
                   >
                     <Text style={style.buttonText1}>Entrar</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity
-                    activeOpacity={0.6}
-                    style={style.layoutButton2}
-                    onPress={() => router.push("/NewUserScreen")}
-                  >
-                    <Text style={style.buttonText2}>Cadastrar</Text>
-                  </TouchableOpacity>
+                  {!isAuthDisabled && !isLocalAuthMode && (
+                    <TouchableOpacity
+                      activeOpacity={0.6}
+                      style={style.layoutButton2}
+                      onPress={() => router.push("/NewUserScreen")}
+                    >
+                      <Text style={style.buttonText2}>Cadastrar</Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
 
                 <View style={style.container2}></View>
@@ -195,8 +254,22 @@ export default function LoginScreen() {
           />
           <CustomModal
             visible={modal2lIsVisible}
-            title="Login ou usuário incorreto"
-            message="Por favor, preencha os campos de acordo com o usuário cadastrado!"
+            title={
+              isLocalAuthMode
+                ? (LOCAL_ACCESS_PASSWORD ? "Senha local incorreta" : "Senha local não configurada")
+                : isFirebaseConfigured
+                  ? "Login ou usuário incorreto"
+                  : "Firebase não configurado"
+            }
+            message={
+              isLocalAuthMode
+                ? (LOCAL_ACCESS_PASSWORD
+                    ? "Verifique a senha local definida em EXPO_PUBLIC_LOCAL_ACCESS_PASSWORD."
+                    : "Defina EXPO_PUBLIC_LOCAL_ACCESS_PASSWORD no .env para usar o modo local.")
+                : isFirebaseConfigured
+                  ? "Por favor, preencha os campos de acordo com o usuário cadastrado!"
+                  : "Crie um arquivo .env com as chaves EXPO_PUBLIC_FIREBASE_* e reinicie o Expo. Ou use EXPO_PUBLIC_AUTH_MODE=local/off."
+            }
             onClose={() => setModal2IsVisible(false)}
             icon={"alert-outline"}
             color={"#006462"}

@@ -6,6 +6,7 @@ import { IconButton } from 'react-native-paper';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import {CustomConfirmModal} from '../../Components/CustomModal';
+import { clearLocalSession, isAuthDisabled, isLocalAuthMode } from '../../Components/localAuth';
 
 const { width, height } = Dimensions.get("window");
 
@@ -14,6 +15,12 @@ export default function ConfigScreen() {
   const [loading, setLoading] = useState(false);
 
   const excluirConta = async () => {
+    if (isAuthDisabled || isLocalAuthMode) {
+      await clearLocalSession();
+      setModalVisible(false);
+      router.replace("/LoginScreen");
+      return;
+    }
     const user = auth.currentUser;
     if (user) {
       try {

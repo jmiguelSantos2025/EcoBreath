@@ -16,7 +16,7 @@ export default function TabLayout() {
         name="MainScreen/index"
         options={{
           title: "Home",
-          tabBarIcon: ({ color}) => (
+          tabBarIcon: ({ color }: { color: string }) => (
             <MaterialCommunityIcons name="home" size={30} color={color} />
           ),
         }}
@@ -25,7 +25,7 @@ export default function TabLayout() {
         name="ConectScreen/index"
         options={{
           title: "wifi",
-          tabBarIcon: ({ color }) => (
+          tabBarIcon: ({ color }: { color: string }) => (
             <MaterialCommunityIcons name="wifi" size={30} color={color} />
           ),
         }}
@@ -34,7 +34,7 @@ export default function TabLayout() {
         name="EditarUserScreen/index"
         options={{
           title: "Graphics",
-          tabBarIcon: ({ color }) => (
+          tabBarIcon: ({ color }: { color: string }) => (
             <MaterialCommunityIcons name="account" size={30} color={color} />
           ),
 

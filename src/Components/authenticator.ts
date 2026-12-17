@@ -1,8 +1,7 @@
-import {auth} from '../../firebaseConfig';
-import {createUserWithEmailAndPassword,signInWithEmailAndPassword,AuthError, signOut,UserCredential,signInWithCredential, updateProfile, EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth'
-import { firestore } from '../../firebaseConfig';
-import { doc,setDoc } from 'firebase/firestore';
-import { provider } from '../../firebaseConfig';
+import { auth, firestore } from '../../firebaseConfig';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
+import { clearLocalSession } from './localAuth';
 
 
 export const signUp = async(email:string,password:string,username:string)=>{
@@ -38,10 +37,11 @@ export const signIn = async(email:string,password:string)=>{
 }
 export const logOut = async()=>{
     try{
-
+        await clearLocalSession();
         await signOut(auth);
         return {sucess:true, message: "Logout realizado com sucesso!"};
     }catch(error:any){
+        await clearLocalSession();
         return{sucess:false,message: error.message};
 
     }
